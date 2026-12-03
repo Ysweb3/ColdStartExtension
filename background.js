@@ -32,7 +32,8 @@ async function showConnected(on) {
     if (!on) return chrome.action.setIcon({ path: { 16: "icons/icon-16.png", 32: "icons/icon-32.png" } });
     const imageData = {};
     for (const s of [16, 32]) {
-        const img = await createImageBitmap(await (await fetch(`icons/icon-${s}.png`)).blob());
+        // the dot takes the stop's place, so it goes on the c alone: no orange sliver past it at 32px
+        const img = await createImageBitmap(await (await fetch(`icons/icon-connected-${s}.png`)).blob());
         const c = new OffscreenCanvas(s, s).getContext("2d");
         c.drawImage(img, 0, 0);
         const r = s * 0.2;
