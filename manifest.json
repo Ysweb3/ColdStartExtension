@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "coldstart",
   "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtxU0HyI3gfP9LorTdWvUvyMcilLYjitWfajcqTMfolejztrNpBolIiIOiKYjJnYLZImU/LcQiCG4nhXmY0XEHTkc0zUmmN19IZzpvaL/gJyHSKMtmQFHUsumO1Rb/7VApQXZeiBnPXhzCwvrAi4w5yu3/uxjelSabmURHsXqMnfUzx5mTIWsHv5owjb9H2rHTRkEOmDxASD5Lmu96EFqzm7ww8hQhfZNUrNgw4EJfTRCe4LN5wRSgccsMdan5JZF6kUSd3bm2zJ7GryyHddBrnxb9rMEmTnG8+7jQQdaifFjqUXVWw8YEr9/DQ2kQOteHefd1xXoIQRQ/VJEXinAWQIDAQAB",
   "description": "Captures your open tabs for the coldstart desktop app",
   "host_permissions": ["http://localhost:8765/*"],
   "permissions": ["tabs", "alarms", "identity", "identity.email","storage"],
