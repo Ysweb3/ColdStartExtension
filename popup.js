@@ -27,6 +27,7 @@ let expanded = false;
 let justTicked = null; // the url whose tick should draw itself in on this render
 let project = "";
 let running = null; // null until GET /project answers or fails
+let refused = false; // the app answered 403: its gate doesn't know this extension's id
 
 function tidy(url) {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -41,7 +42,9 @@ function toggle(url) {
 
 function render() {
   const kept = urls.filter(u => !ignored.has(u));
-  if (running === false) {
+  if (refused) {
+    els.lede.textContent = "coldstart doesn't recognise this copy of the extension. Update coldstart.";
+  } else if (running === false) {
     els.lede.textContent = "coldstart isn't running. Start it, then open this again.";
   } else if (running && !project) {
     els.lede.textContent = "Open a project in coldstart to checkpoint these tabs.";
@@ -118,7 +121,7 @@ els.ignore.addEventListener("click", () => toggle(active));
 els.open.addEventListener("click", async () => {
   els.status.classList.remove("bad");
   try {
-    await fetch(`${APP}/focus`, { method: "POST" });
+    if (!(await fetch(`${APP}/focus`, { method: "POST" })).ok) throw new Error("refused");
     window.close();
   } catch (err) {
     els.status.textContent = "couldn't reach coldstart · is it still open?";
@@ -127,10 +130,13 @@ els.open.addEventListener("click", async () => {
 });
 
 // The app answers GET /project with the active project's name (empty string when
-// none is selected). A reply at all is what tells us the desktop app is running.
+// none is selected). A 200 is what tells us the desktop app is running; a 403 is the app
+// refusing an extension id it doesn't list (a store build before EXTENSION_IDS has it).
 async function connect() {
   try {
     const res = await fetch(`${APP}/project`);
+    refused = res.status === 403;
+    if (!res.ok) throw new Error("app answered " + res.status);
     project = (await res.text()).trim();
     running = true;
     els.dot.classList.add("live");
@@ -138,7 +144,7 @@ async function connect() {
     els.conn.textContent = "connected";
   } catch (err) {
     running = false;
-    els.conn.textContent = "not running";
+    els.conn.textContent = refused ? "refused" : "not running";
   }
   render();
 }
